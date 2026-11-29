@@ -9,7 +9,7 @@ pycryptodome
 python-jose[cryptography]
 bcrypt
 alembic
-sentry-sdk[fastapi]
+sentry-sdk[fastapi]<3
 redis
 aiofiles
 types-aiofiles
