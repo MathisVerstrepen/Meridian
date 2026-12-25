@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+import pytest
 
 
 sys.path.append(str(Path(__file__).resolve().parents[1] / "app"))
@@ -201,6 +202,45 @@ def test_provider_error_message_parses_nested_http_status_json_message():
         "The request failed because the input image may contain real person. "
         "(InputImageSensitiveContentDetected.PrivacyInformation)"
     )
+
+
+@pytest.mark.parametrize(
+    ("aspect_ratio", "expected_image_config"),
+    [
+        ("auto", {"image_size": "1K"}),
+        ("16:9", {"image_size": "1K", "aspect_ratio": "16:9"}),
+    ],
+)
+def test_openrouter_gemini_omits_auto_aspect_ratio(aspect_ratio, expected_image_config):
+    encoded = base64.b64encode(b"image-bytes").decode("utf-8")
+    payloads = []
+
+    class FakeResponse:
+        status_code = 200
+
+        def json(self):
+            image = {"image_url": {"url": f"data:image/png;base64,{encoded}"}}
+            return {"choices": [{"message": {"images": [image]}}]}
+
+    class FakeClient:
+        async def post(self, url, headers, json):
+            payloads.append(json)
+            return FakeResponse()
+
+    asyncio.run(
+        provider_module._generate_image_with_openrouter(
+            credentials=InferenceCredentials(openrouter_api_key="test-key"),
+            model="google/gemini-image",
+            message_content="Create an image",
+            aspect_ratio=aspect_ratio,
+            resolution="1K",
+            source_image_ids=[],
+            output_modalities=["image", "text"],
+            http_client=FakeClient(),
+        )
+    )
+
+    assert payloads[0]["image_config"] == expected_image_config
 
 
 def test_dispatcher_routes_alibaba_image_without_changing_openrouter(monkeypatch):

@@ -296,6 +296,53 @@ def test_alibaba_image_job_is_created_with_one_attempt(monkeypatch):
     assert fake_engine.added[0].max_attempts == 1
 
 
+@pytest.mark.parametrize(
+    ("model", "accepted"),
+    [("google/gemini-image", True), ("alibaba-token-plan/future-image", False)],
+)
+def test_auto_aspect_ratio_is_accepted_except_for_alibaba(monkeypatch, model, accepted):
+    added = []
+
+    class FakeSession:
+        def __init__(self, _engine):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return None
+
+        async def scalar(self, _query):
+            return 0
+
+        def add(self, job):
+            added.append(job)
+
+        async def commit(self):
+            return None
+
+        async def refresh(self, _job):
+            return None
+
+    monkeypatch.setattr(jobs_module, "AsyncSession", FakeSession)
+    create_jobs = jobs_module.create_image_jobs(
+        SimpleNamespace(),
+        payload=CreateImageJobsPayload(
+            tasks=[ImageGenerationTaskPayload(prompt="prompt", model=model, aspect_ratio="auto")]
+        ),
+        user_id=uuid.uuid4(),
+    )
+
+    if accepted:
+        asyncio.run(create_jobs)
+        assert [job.aspect_ratio for job in added] == ["auto"]
+    else:
+        with pytest.raises(HTTPException, match="supports only 1:1"):
+            asyncio.run(create_jobs)
+        assert added == []
+
+
 def test_alibaba_video_job_rejects_incompatible_operation_inputs():
     payload = SimpleNamespace(
         task=VideoGenerationPayload(

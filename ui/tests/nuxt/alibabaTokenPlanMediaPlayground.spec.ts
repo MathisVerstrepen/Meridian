@@ -182,6 +182,29 @@ describe('Alibaba Token Plan Image Playground behavior', () => {
         };
     });
 
+    it('offers auto aspect ratio except when an Alibaba model is selected', async () => {
+        playgroundRefs.selectedModels.value = [fixtures.openRouterImage.id];
+        const wrapper = await mountSuspended(ComposePane, mountOptions);
+        const autoButton = () =>
+            wrapper.findAll('button').find((button) => button.text().trim() === 'Auto');
+
+        try {
+            await autoButton()?.trigger('click');
+            expect(playgroundRefs.aspectRatio.value).toBe('auto');
+
+            playgroundRefs.selectedModels.value = [fixtures.alibabaImage.id];
+            await nextTick();
+            expect(playgroundRefs.aspectRatio.value).toBe('1:1');
+            expect(autoButton()).toBeUndefined();
+
+            playgroundRefs.aspectRatio.value = 'auto';
+            await nextTick();
+            expect(playgroundRefs.aspectRatio.value).toBe('1:1');
+        } finally {
+            wrapper.unmount();
+        }
+    });
+
     it('uses square 1K/2K image controls and documents the three-reference envelope', async () => {
         const wrapper = await mountSuspended(ComposePane, mountOptions);
         await nextTick();
