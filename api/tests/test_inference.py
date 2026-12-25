@@ -914,6 +914,19 @@ def test_openai_codex_direct_payload_matches_responses_shape():
     ]
 
 
+def test_openai_codex_direct_image_input_lets_model_choose_auto_aspect_ratio():
+    input_items = _build_openai_codex_direct_image_input(
+        "A watercolor cabin",
+        aspect_ratio="auto",
+        resolution="1K",
+    )
+
+    text = input_items[0]["content"][0]["text"]
+    assert "Choose the aspect ratio that best suits the prompt" in text
+    assert "Aspect ratio: auto" not in text
+    assert "Target resolution: 1K." in text
+
+
 def test_openai_codex_direct_image_payload_uses_responses_image_tool():
     input_items = _build_openai_codex_direct_image_input(
         [

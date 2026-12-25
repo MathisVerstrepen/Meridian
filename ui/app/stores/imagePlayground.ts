@@ -22,6 +22,7 @@ export type SourceFileUploadResult = {
     failed: number;
 };
 
+export const IMAGE_PLAYGROUND_AUTO_ASPECT_RATIO = 'auto';
 export const IMAGE_PLAYGROUND_MAX_TASKS_PER_BATCH = 24;
 const IMAGE_PROMPT_HISTORY_MAX_ITEMS = 24;
 const IMAGE_PROMPT_HISTORY_STORAGE_KEY = 'meridian-image-playground-prompt-history';
@@ -55,7 +56,7 @@ export const useImagePlaygroundStore = defineStore('ImagePlayground', () => {
     const settingsStore = useSettingsStore();
     const prompt = ref('');
     const selectedModels = ref<string[]>([]);
-    const aspectRatio = ref('1:1');
+    const aspectRatio = ref(IMAGE_PLAYGROUND_AUTO_ASPECT_RATIO);
     const resolution = ref('1K');
     const stylePreset = ref('none');
     const customStylePresets = ref<Record<string, ImageStylePreset>>({});
@@ -142,7 +143,9 @@ export const useImagePlaygroundStore = defineStore('ImagePlayground', () => {
             promptSections.push(`<image_style>\n${suffix}\n</image_style>`);
         }
 
-        promptSections.push(`<image_ratio>\n${aspectRatio.value}\n</image_ratio>`);
+        if (aspectRatio.value !== IMAGE_PLAYGROUND_AUTO_ASPECT_RATIO) {
+            promptSections.push(`<image_ratio>\n${aspectRatio.value}\n</image_ratio>`);
+        }
 
         return promptSections.join('\n\n');
     };
@@ -676,7 +679,7 @@ export const useImagePlaygroundStore = defineStore('ImagePlayground', () => {
     const reuseSettings = (image: GeneratedImageGalleryItem) => {
         prompt.value = image.prompt || image.effective_prompt || '';
         selectedModels.value = image.model ? [image.model] : selectedModels.value;
-        aspectRatio.value = image.aspect_ratio || '1:1';
+        aspectRatio.value = image.aspect_ratio || IMAGE_PLAYGROUND_AUTO_ASPECT_RATIO;
         resolution.value = image.resolution || '1K';
         stylePreset.value = image.style_preset || 'none';
         variationCount.value = 1;

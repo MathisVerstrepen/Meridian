@@ -22,6 +22,7 @@ from database.redis.redis_ops import RedisManager
 from models.message import MessageContentTypeEnum, ToolEnum
 from models.tool_question import AskUserPendingResult
 from pydantic import BaseModel
+from services.image_playground.constants import AUTO_ASPECT_RATIO
 from services.provider_runtime import (
     build_runtime_directory_layout,
     build_subprocess_env,
@@ -1109,6 +1110,12 @@ def _find_completed_image_generation_item(items: Any) -> dict[str, Any] | None:
     return None
 
 
+def _image_aspect_ratio_instruction(aspect_ratio: str) -> str:
+    if aspect_ratio == AUTO_ASPECT_RATIO:
+        return "Choose the aspect ratio that best suits the prompt and any reference images."
+    return f"Aspect ratio: {aspect_ratio}."
+
+
 async def _build_image_generation_turn_input(
     message_content: str | list[dict[str, Any]],
     *,
@@ -1151,7 +1158,7 @@ async def _build_image_generation_turn_input(
     prompt_suffix = (
         "\n\nUse the built-in image_generation tool exactly once. "
         "Generate one PNG image only. "
-        f"Aspect ratio: {aspect_ratio}. Target resolution: {resolution}. "
+        f"{_image_aspect_ratio_instruction(aspect_ratio)} Target resolution: {resolution}. "
         "Do not create SVG, HTML, code, or text-only output."
     )
     if input_items and input_items[0].get("type") == "text":
@@ -2732,7 +2739,7 @@ def _build_openai_codex_direct_image_input(
     prompt_suffix = (
         "\n\nUse the built-in image_generation tool exactly once. "
         "Generate one PNG image only. "
-        f"Aspect ratio: {aspect_ratio}. Target resolution: {resolution}. "
+        f"{_image_aspect_ratio_instruction(aspect_ratio)} Target resolution: {resolution}. "
         "Do not create SVG, HTML, code, or text-only output."
     )
     for content_item in content_items:

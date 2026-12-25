@@ -1,4 +1,5 @@
-ASPECT_RATIOS = {"1:1", "16:9", "4:3", "3:4", "9:16"}
+AUTO_ASPECT_RATIO = "auto"
+ASPECT_RATIOS = {AUTO_ASPECT_RATIO, "1:1", "16:9", "4:3", "3:4", "9:16"}
 RESOLUTIONS = {"1K", "2K", "4K"}
 VIDEO_ASPECT_RATIOS = {"16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "9:21"}
 VIDEO_RESOLUTIONS = {"480p", "720p", "1080p", "1K", "2K", "4K"}
