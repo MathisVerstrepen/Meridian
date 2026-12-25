@@ -1,4 +1,4 @@
-import { IMAGE_STYLE_PRESETS } from '@/stores/imagePlayground';
+import { IMAGE_PLAYGROUND_AUTO_ASPECT_RATIO, IMAGE_STYLE_PRESETS } from '@/stores/imagePlayground';
 import type { GeneratedImageGalleryItem } from '@/types/imagePlayground';
 import type { ModelInfo } from '@/types/model';
 
@@ -163,6 +163,13 @@ export const imagePlaygroundDisplayAspectRatio = (item: GeneratedImageGalleryIte
     if (item.aspect_ratio && requestedValue && actualValue) {
         const ratioDelta = Math.abs(actualValue - requestedValue) / requestedValue;
         if (ratioDelta <= ASPECT_RATIO_TOLERANCE) return item.aspect_ratio;
+    }
+
+    if (item.aspect_ratio === IMAGE_PLAYGROUND_AUTO_ASPECT_RATIO && actualValue) {
+        const closestRatio = IMAGE_PLAYGROUND_ASPECT_RATIOS.find(({ w, h }) =>
+            Math.abs(actualValue - w / h) / (w / h) <= ASPECT_RATIO_TOLERANCE,
+        );
+        if (closestRatio) return closestRatio.id;
     }
 
     return item.actual_aspect_ratio || item.aspect_ratio;

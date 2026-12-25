@@ -13,6 +13,7 @@ from services.alibaba_token_plan_media import (
     generate_alibaba_image,
     generate_alibaba_video,
 )
+from services.image_playground.constants import AUTO_ASPECT_RATIO
 from services.inference import resolve_model_provider
 
 OPENROUTER_IMAGE_GENERATION_URL = "https://openrouter.ai/api/v1/chat/completions"
@@ -179,7 +180,8 @@ async def _generate_image_with_openrouter(
     }
     if "gemini" in model.lower():
         payload["image_config"] = {"image_size": resolution}
-        if not source_image_ids:
+        # Omitting the ratio lets the model pick the output shape itself.
+        if not source_image_ids and aspect_ratio != AUTO_ASPECT_RATIO:
             payload["image_config"]["aspect_ratio"] = aspect_ratio
 
     response = await http_client.post(

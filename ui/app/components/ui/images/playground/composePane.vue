@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { useImageReferencePreview } from '@/composables/useImageReferencePreview';
 import {
+    IMAGE_PLAYGROUND_AUTO_ASPECT_RATIO,
     IMAGE_PLAYGROUND_MAX_TASKS_PER_BATCH,
 } from '@/stores/imagePlayground';
 import {
@@ -148,7 +149,7 @@ const isCustomTonePreset = (presetId: string | number) =>
 const resetFields = () => {
     prompt.value = '';
     selectedModels.value = defaultImageModelId.value ? [defaultImageModelId.value] : [];
-    aspectRatio.value = '1:1';
+    aspectRatio.value = IMAGE_PLAYGROUND_AUTO_ASPECT_RATIO;
     resolution.value = '1K';
     stylePreset.value = 'none';
     variationCount.value = 1;
@@ -547,7 +548,7 @@ watch(
     { immediate: true },
 );
 
-watch(hasAlibabaModelSelected, (selected) => {
+watch([hasAlibabaModelSelected, aspectRatio], ([selected]) => {
     if (!selected) return;
     aspectRatio.value = '1:1';
     if (resolution.value !== '1K' && resolution.value !== '2K') resolution.value = '1K';
@@ -833,7 +834,29 @@ defineExpose({
                 <p class="text-stone-gray/60 mt-2 text-[10px] tracking-[0.25em] uppercase">
                     Aspect
                 </p>
-                <div class="mt-2 grid grid-cols-5 gap-1.5">
+                <div class="mt-2 grid grid-cols-6 gap-1.5">
+                    <button
+                        v-if="!hasAlibabaModelSelected"
+                        type="button"
+                        title="Let the model choose the aspect ratio"
+                        class="group/ratio flex flex-col items-center justify-center gap-1.5
+                            rounded-xl border p-2 text-[10px] font-semibold tracking-wider uppercase
+                            transition"
+                        :class="
+                            aspectRatio === IMAGE_PLAYGROUND_AUTO_ASPECT_RATIO
+                                ? 'border-ember-glow bg-ember-glow/10 text-ember-glow'
+                                : `border-stone-gray/15 bg-obsidian/40 text-stone-gray
+                                    hover:text-soft-silk hover:border-stone-gray/40`
+                        "
+                        @click="aspectRatio = IMAGE_PLAYGROUND_AUTO_ASPECT_RATIO"
+                    >
+                        <span
+                            class="inline-block size-5.5 rounded-[2px] border border-dashed
+                                border-current opacity-55 transition-opacity
+                                group-hover/ratio:opacity-85"
+                        />
+                        Auto
+                    </button>
                     <button
                         v-for="ratio in availableAspectRatios"
                         :key="ratio.id"
