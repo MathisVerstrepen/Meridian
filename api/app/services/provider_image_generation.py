@@ -424,6 +424,20 @@ async def generate_image_with_provider(
             extension=generated_image.extension,
             model=generated_image.model,
         )
+    from services.openrouter_image_generation import (
+        generate_image_with_openrouter_images_api,
+        uses_openrouter_images_api,
+    )
+
+    if await uses_openrouter_images_api(model, output_modalities, http_client):
+        return await generate_image_with_openrouter_images_api(
+            credentials=credentials,
+            model=model,
+            message_content=message_content,
+            aspect_ratio=aspect_ratio,
+            resolution=resolution,
+            http_client=http_client,
+        )
     return await _generate_image_with_openrouter(
         credentials=credentials,
         model=model,
